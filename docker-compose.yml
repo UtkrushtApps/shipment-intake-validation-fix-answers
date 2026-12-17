@@ -1,0 +1,27 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: shipment_intake_db
+    environment:
+      POSTGRES_USER: routeforge
+      POSTGRES_PASSWORD: routeforge_pass
+      POSTGRES_DB: routeforge_shipments
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - shipment_pgdata:/var/lib/postgresql/data
+      - ./init_database.sql:/docker-entrypoint-initdb.d/init_database.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U routeforge -d routeforge_shipments"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - shipment_net
+
+volumes:
+  shipment_pgdata:
+
+networks:
+  shipment_net:
+    driver: bridge
